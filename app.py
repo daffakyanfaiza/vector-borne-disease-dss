@@ -25,78 +25,25 @@ st.set_page_config(
 # ============================================================
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-
-.main-header {
-    background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
-    padding: 24px 32px; border-radius: 12px;
-    color: white; margin-bottom: 24px;
-}
-.main-header h1 { font-size: 26px; font-weight: 700;
-    margin: 0; color: white; }
-.main-header p { font-size: 14px; opacity: 0.85;
-    margin: 4px 0 0 0; }
-
-.metric-card {
-    background: white; border: 1px solid #e2e8f0;
-    border-radius: 10px; padding: 16px 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-    margin-bottom: 12px;
-}
-.metric-card .label {
-    font-size: 11px; color: #64748b;
-    text-transform: uppercase; letter-spacing: 0.05em;
-    font-weight: 600;
-}
-.metric-card .value {
-    font-size: 18px; font-weight: 700;
-    color: #1e293b; margin-top: 4px;
-}
-
-.disease-card {
-    background: white; border: 1px solid #e2e8f0;
-    border-radius: 10px; padding: 14px 18px;
-    margin-bottom: 8px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-}
-.disease-card.above { border-left: 4px solid #ef4444;
-    background: #fff8f8; }
-.dis-name { font-size: 14px; font-weight: 600;
-    color: #1e293b; }
-.dis-prob { font-size: 20px; font-weight: 700; }
-.dis-ci { font-size: 12px; color: #64748b; }
-.action-badge { display: inline-block; padding: 4px 10px;
-    border-radius: 99px; font-size: 12px; font-weight: 600; }
-.action-treat { background: #fee2e2; color: #991b1b; }
-.action-monitor { background: #f1f5f9; color: #475569; }
-
-.section-header {
-    font-size: 15px; font-weight: 600; color: #1e293b;
-    margin: 20px 0 12px 0; padding-bottom: 6px;
-    border-bottom: 2px solid #e2e8f0;
-}
-.unc-high {
-    background: #fef3c7; border: 1px solid #f59e0b;
-    border-radius: 8px; padding: 10px 14px;
-    font-size: 13px; color: #92400e; margin-bottom: 12px;
-}
-.unc-ok {
-    background: #d1fae5; border: 1px solid #10b981;
-    border-radius: 8px; padding: 10px 14px;
-    font-size: 13px; color: #065f46; margin-bottom: 12px;
-}
-.disclaimer {
-    background: #f8fafc; border: 1px solid #e2e8f0;
-    border-radius: 8px; padding: 10px 14px;
-    font-size: 12px; color: #64748b; margin-top: 16px;
-}
-.true-dx-badge {
-    display: inline-block; padding: 3px 10px;
-    border-radius: 99px; font-size: 12px; font-weight: 600;
-    background: #eff6ff; color: #1d4ed8;
-    margin: 2px; border: 1px solid #bfdbfe;
-}
+.block-container { max-width: 1180px; padding-top: 3.5rem; }
+.main-header { background: linear-gradient(120deg,#0f4c5c,#127c8a); border-radius: 16px; padding: 26px 30px; margin-bottom: 18px; }
+.main-header h1 { color:#fff; font-size: 27px; font-weight: 800; margin:0; padding:0; }
+.main-header p { color:#d5eef0; font-size: 14px; margin: 6px 0 0; }
+.section-header { font-size: 17px; font-weight: 700; color:#0f172a; margin: 26px 0 12px; padding-left: 10px; border-left: 4px solid #127c8a; }
+.stat { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 18px; height:100%; }
+.stat .label { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.06em; }
+.stat .value { font-size:22px; font-weight:800; color:#0f172a; margin-top:4px; }
+.stat .sub { font-size:12px; color:#64748b; margin-top:2px; }
+.stat.alert { border-color:#fca5a5; background:#fef2f2; }
+.stat.warn { border-color:#fcd34d; background:#fffbeb; }
+.stat.ok { border-color:#6ee7b7; background:#ecfdf5; }
+.patient-strip { font-size:13px; color:#475569; margin: 4px 0 10px; }
+.patient-strip b { color:#0f172a; margin-right:18px; }
+.action-row { display:flex; justify-content:space-between; gap:12px; background:#fff; border:1px solid #e2e8f0; border-left:4px solid #dc2626; border-radius:10px; padding:10px 14px; margin-bottom:8px; font-size:14px; }
+.disclaimer { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 16px; font-size:12px; color:#64748b; margin-top:18px; }
+.true-dx-badge { display:inline-block; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:600; background:#eff6ff; color:#1d4ed8; margin:2px; border:1px solid #bfdbfe; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -140,9 +87,15 @@ FASKES_MAP = {0: 'CMA de DO', 1: 'CMA de DAFRA'}
 # ============================================================
 # GROQ AI CLIENT
 # ============================================================
+def get_api_key():
+    try:
+        return st.secrets.get("GROQ_API_KEY", None)
+    except FileNotFoundError:   # tidak ada secrets.toml (jalan lokal)
+        return None
+
 @st.cache_resource
 def get_groq_client():
-    api_key = st.secrets.get("GROQ_API_KEY", None)
+    api_key = get_api_key()
     if api_key is None:
         return None
     return Groq(api_key=api_key)
@@ -315,190 +268,136 @@ def predict_new_patient(X_arr):
         'source': 'population_estimate',
     }
 
-def get_shap_top3(X_arr, label_idx):
+FEATURE_EN = {
+    'Haute_températuretemperature_Hyperpyrexia': 'High temperature',
+    'Fièvre_depuis_48_heuresFever_48_hrs': 'Fever for 48 hours',
+    'Fièvre_au_cours_des_7_derniers_jours_Fever_in_the_last_7_days': 'Fever in last 7 days',
+    'Type_de_fièvre_Type_of_Fever': 'Type of fever',
+    'Perte_de_poids_Loss_of_Weight': 'Weight loss',
+    'Douleur_articulaire_Joint_pain': 'Joint pain',
+    'Gonflement_des_articulations_Joint_Swelling': 'Joint swelling',
+    'Douleur_musculaire_Muscle_pain': 'Muscle pain',
+    'Douleur_Thoracique_Chaist_pain': 'Chest pain',
+    'Mal_de_dos_Douleur_rachidienne_Back_pain_Rachiodynia': 'Back pain',
+    'Troubles_de_la_conscience_Consciousness_trouble': 'Consciousness trouble',
+    'Perte_dappétit_ou_Anorexie_Loss_of_appetite_or_Anorexia': 'Loss of appetite',
+    'Éruption_morbilliforme_Morbilliform_rash': 'Morbilliform rash',
+    'Vertige_Dizzy': 'Dizziness',
+    'Douleur_abdominale_stomac_pain': 'Abdominal pain',
+    'Distension_abdominale_Ventre_gonflé_Abdominal_Distension_Swelling_Stomach_Ascites': 'Abdominal swelling',
+    'Mal_de_gorge_throat_pain': 'Throat pain',
+    'Toux_Cough': 'Cough',
+    'Sensation_de_frissons_ou_de_froid_Shiver_or_cold_sensation': 'Chills',
+    'Convulsions_généralisées_ou_focales_Generalised_or_focal_convulsion': 'Convulsions',
+    'Convulsions_multiples_Multiple_convulsions': 'Multiple convulsions',
+    'Gonflement_du_visage_Facial_Swelling': 'Facial swelling',
+    'Délire_Discours_irrationnel_Delirium_Irrational_Talking': 'Delirium (irrational talking)',
+    'Goût_amer_dans_la_gorge_Bitter_taste_in_your_Throat': 'Bitter taste in throat',
+    'Test_de_garrot_positif_Positive_tourniquet_test': 'Positive tourniquet test',
+    'Détresse_respiratoire_Respiratory_distress': 'Respiratory distress',
+    'Choc_septique_Shock': 'Septic shock',
+    'Insuffisance_cardiaque_ou_MyocarditeHeart_failure_or_Myocarditis': 'Heart failure or myocarditis',
+    'Choc_septique_Septicemia': 'Septicemia',
+    'Syndrome_dicterus_subaigu_Subicterus': 'Subacute jaundice',
+    'Lymphadénopathie_Lymphadenopa_thy': 'Lymphadenopathy',
+    'Température_axillaire_médiane_IQR_C_Axillary_temperature_median_IQR_C': 'Axillary temperature',
+    'Fréquence_respiratoire_médiane_IQR_Respiratory_rate_median_breathsmin_IQR': 'Respiratory rate',
+    'Fréquence_du_pouls_battementsm_in_SD_Pulse_rate_mean_beatsmin_SD_Shock_ou_Myocarditis': 'Heart failure or myocarditis',
+    'ThrombocytopénieThrombocytopenia': 'Thrombocytopenia',
+    'Nombre_de_globules_blancs_cellulesML_White_blood_cell_count_WBC_count_cellsML': 'White blood cell count',
+    'Numération_plaquettaire_Platelet_count': 'Platelet count',
+    'CRP50_CRP_1050': 'CRP',
+    'ALAT_ASAT_élevés_Elevated_ALAT_Elevated_ASAT': 'Elevated ALT/AST',
+    'Asthme_Astma': 'Asthma',
+    'Dengue_dans_le_menage_Household_Dengue': 'Dengue in household',
+    'Frequent_Urination_merged': 'Frequent urination',
+    'Nombre_de_globules_blancs_cel_flag': 'White blood cells (not recorded)',
+    'Numération_plaquettaire_Platel_flag': 'Platelets (not recorded)',
+    'Créatinine_élevée_Elevated_C_flag': 'Creatinine (not recorded)',
+    'Fréquence_respiratoire_médian_flag': 'Respiratory rate (not recorded)',
+    'Fréquence_du_pouls_battements_flag': 'Pulse (not recorded)',
+    'Température_axillaire_médiane_flag': 'Temperature (not recorded)',
+    'Centre_de_santé':'Health facility', 'Genre_Gender':'Gender', 'Âge_Age':'Age', 'Poids_Weight':'Weight',
+    'Délire':'Delirium', 'Raideur_Stiffness':'Stiffness', 'Diabète':'Diabetes', 'Hypertension_artérielle':'Hypertension',
+    'Drépanocytose':'Sickle cell disease', 'Arthrose':'Osteoarthritis', 'Splénomégalie_modérée':'Moderate splenomegaly',
+    'Hémoconcentration':'Hemoconcentration', 'Constipation':'Constipation', 'Prostration':'Prostration',
+    'FE_neuro_score':'Neurological symptom score', 'FE_has_neuro':'2+ neurological symptoms',
+    'FE_resp_score':'Respiratory symptom score', 'FE_has_resp':'2+ respiratory symptoms',
+    'FE_gi_score':'Digestive symptom score', 'FE_has_gi':'2+ digestive symptoms',
+    'FE_msk_score':'Joint/muscle symptom score', 'FE_has_msk':'2+ joint/muscle symptoms',
+    'FE_fever_score':'Fever score', 'FE_persistent_fever':'Persistent fever', 'FE_is_child':'Child (<18)',
+    'FE_is_young_adult':'Young adult (18-34)', 'FE_is_elderly':'Older adult (60+)',
+    'FE_dengue_pattern':'Dengue-like symptom pattern', 'FE_typhoid_pattern':'Typhoid-like symptom pattern',
+    'FE_others_pattern':'Other-disease symptom pattern',
+}
+_FRENCH = re.compile(r'[éèêàçôîûù]')
+def pretty(name):
+    if name in FEATURE_EN: return FEATURE_EN[name]
+    words = name.replace('_flag', '').split('_')
+    # nama fitur berformat "Prancis_English": buang awalan Prancis
+    last_fr = max((i for i, w in enumerate(words) if _FRENCH.search(w)), default=-1)
+    tail = words[last_fr + 1:]
+    half = len(words) // 2
+    if len(words) >= 2 and words[0].lower()[:4] == words[half].lower()[:4]: tail = words[half:]
+    text = ' '.join(tail or words).strip()
+    text = text[:1].upper() + text[1:]
+    return text + (' (not recorded)' if name.endswith('_flag') else '')
+
+def get_shap_top(X_arr, label_idx, n=5):
     exp = shap.TreeExplainer(models[label_idx])
     sv  = exp.shap_values(X_arr)
     if isinstance(sv, list):
         sv = sv[1]
     elif sv.ndim == 3:
         sv = sv[:, :, 1]
-    top3 = np.argsort(np.abs(sv[0]))[::-1][:3]
-    return [(FEATURE_NAMES[i][:45], float(sv[0, i]),
-             float(X_arr[0, i])) for i in top3]
+    top = np.argsort(np.abs(sv[0]))[::-1][:n]
+    return [(pretty(FEATURE_NAMES[i]), float(sv[0, i]),
+             float(X_arr[0, i])) for i in top]
 
 # ============================================================
 # VISUALIZATIONS
 # ============================================================
-def plot_radar(mean_p):
-    labels_short = [l.replace(' ', '<br>') for l in LABELS]
-    fig = go.Figure()
+BASE_LAYOUT = dict(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)',
+                   font=dict(family='Inter', color='#334155', size=13))
 
-    # Threshold fill
-    fig.add_trace(go.Scatterpolar(
-        r=[float(THRESHOLDS[i])*100 for i in range(5)] +
-          [float(THRESHOLDS[0])*100],
-        theta=labels_short + [labels_short[0]],
-        fill='toself',
-        fillcolor='rgba(239,68,68,0.07)',
-        line=dict(color='#ef4444', width=1.5, dash='dot'),
-        name='Threshold',
-        hoverinfo='skip',
-    ))
-
-    # Probability fill
-    fig.add_trace(go.Scatterpolar(
-        r=[float(mean_p[i])*100 for i in range(5)] +
-          [float(mean_p[0])*100],
-        theta=labels_short + [labels_short[0]],
-        fill='toself',
-        fillcolor='rgba(99,102,241,0.18)',
-        line=dict(color='#6366f1', width=2.5),
-        name='Probability',
-        hovertemplate='<b>%{theta}</b><br>%{r:.1f}%'
-                      '<extra></extra>',
-    ))
-
-    # Dot per label
-    for i in range(5):
-        prob  = float(mean_p[i]) * 100
-        above = float(mean_p[i]) >= THRESHOLDS[i]
-        fig.add_trace(go.Scatterpolar(
-            r=[prob],
-            theta=[labels_short[i]],
-            mode='markers',
-            marker=dict(
-                color=COLORS_HEX[i], size=12,
-                line=dict(color='white', width=2)),
-            name=f"{LABELS[i]} {prob:.1f}%"
-                 f" {'●' if above else '○'}",
-            hovertemplate=(
-                f"<b>{LABELS[i]}</b><br>"
-                f"Probability: {prob:.1f}%<br>"
-                f"Threshold: {THRESHOLDS[i]*100:.0f}%<br>"
-                f"{'⚠ Above threshold' if above else '✓ Below threshold'}"
-                f"<extra></extra>"),
-        ))
-
-    fig.update_layout(
-        polar=dict(
-            radialaxis=dict(
-                visible=True, range=[0, 100],
-                ticksuffix='%',
-                tickfont=dict(size=9, color='#94a3b8'),
-                gridcolor='#e2e8f0',
-                linecolor='#e2e8f0',
-                tickvals=[25, 50, 75, 100],
-            ),
-            angularaxis=dict(
-                tickfont=dict(size=11, color='#374151',
-                              family='Inter'),
-                linecolor='#e2e8f0',
-                gridcolor='#e2e8f0',
-            ),
-            bgcolor='white',
-        ),
-        showlegend=True,
-        legend=dict(
-            orientation='v',
-            x=1.05, y=0.5,
-            xanchor='left', yanchor='middle',
-            font=dict(size=11, color='#374151'),
-            bgcolor='rgba(255,255,255,0.9)',
-            bordercolor='#e2e8f0',
-            borderwidth=1,
-        ),
-        margin=dict(l=50, r=160, t=20, b=20),
-        height=340,
-        paper_bgcolor='white',
-    )
-    return fig
-
-def plot_gauge(prob, threshold, label, color):
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=prob * 100,
-        number=dict(
-            suffix="%",
-            font=dict(size=20, color='#1e293b',
-                      family='Inter')),
-        gauge=dict(
-            axis=dict(
-                range=[0, 100],
-                tickwidth=1,
-                tickcolor='#94a3b8',
-                tickfont=dict(size=8),
-                nticks=5,
-            ),
-            bar=dict(color=color, thickness=0.55),
-            bgcolor='#f8fafc',
-            borderwidth=1,
-            bordercolor='#e2e8f0',
-            steps=[
-                dict(range=[0, threshold*100],
-                     color='#f1f5f9'),
-                dict(range=[threshold*100, 100],
-                     color='#fee2e2'),
-            ],
-            threshold=dict(
-                line=dict(color='#ef4444', width=2.5),
-                thickness=0.85,
-                value=threshold * 100,
-            ),
-        ),
-        title=dict(
-            text=f"<b>{label[:7]}</b>",
-            font=dict(size=11, color='#374151',
-                      family='Inter')),
-    ))
-    fig.update_layout(
-        height=170,
-        margin=dict(l=8, r=8, t=36, b=8),
-        paper_bgcolor='white',
-    )
-    return fig
-
-def plot_shap_bar(top3, label, color):
-    feats  = [f[0][:28] for f in top3]
-    vals   = [f[1] for f in top3]
-    fvals  = [f[2] for f in top3]
-    colors = ['#ef4444' if v > 0 else '#3b82f6'
-              for v in vals]
-
+def plot_probabilities(mean_p, lo, hi):
+    order = list(np.argsort(mean_p))
+    above = [mean_p[i] >= THRESHOLDS[i] for i in order]
+    y = [LABELS[i] for i in order]
+    x = [float(mean_p[i]) * 100 for i in order]
     fig = go.Figure(go.Bar(
-        x=vals[::-1],
-        y=feats[::-1],
-        orientation='h',
-        marker_color=colors[::-1],
-        marker_line_width=0,
-        text=[f'{v:+.3f}' for v in vals[::-1]],
-        textposition='outside',
-        textfont=dict(size=9, color='#374151'),
-        hovertemplate=[
-            f"<b>{feats[::-1][i]}</b><br>"
-            f"Feature value: {fvals[::-1][i]:.2f}<br>"
-            f"SHAP: {vals[::-1][i]:+.4f}<br>"
-            f"{'↑ increases' if vals[::-1][i] > 0 else '↓ decreases'} probability"
-            f"<extra></extra>"
-            for i in range(len(feats))
-        ],
-    ))
-    fig.update_layout(
-        title=dict(
-            text=f"<b>SHAP — {label}</b>",
-            font=dict(size=11, color='#374151')),
-        xaxis=dict(
-            title='SHAP value',
-            tickfont=dict(size=8),
-            gridcolor='#f1f5f9',
-            zerolinecolor='#94a3b8',
-            zerolinewidth=1.5,
-        ),
-        yaxis=dict(tickfont=dict(size=9)),
-        height=185,
-        margin=dict(l=8, r=55, t=36, b=28),
-        paper_bgcolor='white',
-        plot_bgcolor='white',
-    )
+        x=x, y=y, orientation='h', width=0.6, name='Probability',
+        marker_color=['#dc2626' if a else '#94a3b8' for a in above],
+        error_x=dict(type='data', symmetric=False, color='#475569', thickness=1.2, width=4,
+                     array=[max(float(hi[i]) * 100 - float(mean_p[i]) * 100, 0) for i in order],
+                     arrayminus=[max(float(mean_p[i]) * 100 - float(lo[i]) * 100, 0) for i in order]),
+        customdata=[[float(lo[i])*100, float(hi[i])*100, float(THRESHOLDS[i])*100] for i in order],
+        hovertemplate='<b>%{y}</b><br>Probability: %{x:.1f}%<br>95% CI: %{customdata[0]:.1f}-%{customdata[1]:.1f}%<br>Threshold: %{customdata[2]:.0f}%<extra></extra>'))
+    fig.add_trace(go.Scatter(
+        x=[float(THRESHOLDS[i]) * 100 for i in order], y=y, mode='markers', name='Decision threshold',
+        marker=dict(symbol='line-ns', size=28, line=dict(width=3, color='#0f172a')),
+        hovertemplate='Threshold: %{x:.0f}%<extra></extra>'))
+    for i in order:
+        fig.add_annotation(x=104, y=LABELS[i], text=f"<b>{mean_p[i]*100:.0f}%</b>", showarrow=False, xanchor='left')
+    fig.update_layout(**BASE_LAYOUT, height=330, margin=dict(l=10, r=10, t=10, b=10),
+                      legend=dict(orientation='h', x=0, y=1.12),
+                      xaxis=dict(range=[0, 114], ticksuffix='%', tickvals=[0,25,50,75,100], gridcolor='#e2e8f0'),
+                      yaxis=dict(automargin=True))
+    return fig
+
+def plot_shap_bar(top, label):
+    feats = [f[0][:34] for f in top][::-1]
+    vals  = [f[1] for f in top][::-1]
+    fvals = [f[2] for f in top][::-1]
+    fig = go.Figure(go.Bar(
+        x=vals, y=feats, orientation='h', width=0.6,
+        marker_color=['#dc2626' if v > 0 else '#2563eb' for v in vals],
+        customdata=fvals,
+        hovertemplate='<b>%{y}</b><br>Value: %{customdata:.2f}<br>Impact: %{x:+.3f}<extra></extra>'))
+    fig.update_layout(**BASE_LAYOUT, title=dict(text=f"<b>{label}</b>", font=dict(size=14)),
+                      height=270, margin=dict(l=10, r=10, t=40, b=30),
+                      xaxis=dict(title='Impact on probability', gridcolor='#e2e8f0', zerolinecolor='#64748b'),
+                      yaxis=dict(automargin=True))
     return fig
 
 # ============================================================
@@ -538,167 +437,55 @@ def render_report(pred, X_arr=None, show_shap=True,
     source   = pred['source']
     unc_flag = std > UNC_P75
 
-    # ── Patient info cards ────────────────────────────────
+    def stat(col, label, value, sub="", kind=""):
+        col.markdown(f"<div class='stat {kind}'><div class='label'>{label}</div>"
+                     f"<div class='value'>{value}</div><div class='sub'>{sub}</div></div>",
+                     unsafe_allow_html=True)
+
     if patient_info:
-        cols = st.columns(5)
-        info_items = [
-            ("Patient ID", patient_info.get('id', '—')),
-            ("Age",        patient_info.get('age', '—')),
-            ("Gender",     patient_info.get('gender', '—')),
-            ("Facility",   patient_info.get('faskes', '—')),
-            ("Source",     "Bootstrap CI (N=50)"
-                           if source == 'bootstrap_notebook'
-                           else "Population CI estimate"),
-        ]
-        for col, (lbl, val) in zip(cols, info_items):
-            with col:
-                st.markdown(
-                    f"<div class='metric-card'>"
-                    f"<div class='label'>{lbl}</div>"
-                    f"<div class='value' style='font-size:14px'>"
-                    f"{val}</div></div>",
+        st.markdown("<div class='patient-strip'>" + "".join(
+            f"{k}: <b>{patient_info.get(v, '—')}</b>" for k, v in
+            [("Patient", "id"), ("Age", "age"), ("Gender", "gender"), ("Facility", "faskes")])
+            + "</div>", unsafe_allow_html=True)
+
+    flagged = [i for i in np.argsort(mean_p)[::-1] if mean_p[i] >= THRESHOLDS[i]]
+    top = int(np.argmax(mean_p))
+    k1, k2, k3 = st.columns(3)
+    stat(k1, "Highest probability", LABELS[top], f"{mean_p[top]*100:.1f}%",
+         "alert" if top in flagged else "")
+    stat(k2, "Above threshold", f"{len(flagged)} of {len(LABELS)}",
+         ", ".join(LABELS[i] for i in flagged) or "None", "alert" if flagged else "ok")
+    stat(k3, "Uncertainty", "High" if unc_flag else "Normal",
+         "Second opinion recommended" if unc_flag else f"std {std:.3f} (limit {UNC_P75:.3f})",
+         "warn" if unc_flag else "ok")
+
+    if true_dx:
+        badges = "".join(f"<span class='true-dx-badge'>{d}</span>" for d in true_dx)
+        st.markdown(f"<div class='patient-strip' style='margin-top:10px'>Recorded diagnosis (evaluation only): {badges}</div>",
                     unsafe_allow_html=True)
 
-    # ── True diagnosis badge (evaluation only) ────────────
-    if true_dx:
-        dx_badges = "".join([
-            f"<span class='true-dx-badge'>{d}</span>"
-            for d in true_dx
-        ])
-        st.markdown(
-            f"<div style='margin-bottom:8px'>"
-            f"<span style='font-size:12px;color:#64748b'>"
-            f"[Evaluation only] True diagnosis: </span>"
-            f"{dx_badges}</div>",
-            unsafe_allow_html=True)
+    st.markdown("<div class='section-header'>Disease probabilities</div>", unsafe_allow_html=True)
+    st.plotly_chart(plot_probabilities(mean_p, lo, hi), use_container_width=True,
+                    config={'displayModeBar': False}, key=f"prob_{report_id}")
+    st.caption("Red bars are above their threshold (black mark). Whiskers show the 95% CI"
+               + (", estimated at population level." if source == 'population_estimate'
+                  else " from 50 bootstrap runs."))
 
-    # ── CI note ───────────────────────────────────────────
-    if source == 'population_estimate':
-        st.info(
-            "ℹ️ CI shown is a population-level estimate "
-            "(±1.96 × population std). "
-            "Individual bootstrap CI available in "
-            "Dataset Lookup tab.")
+    if flagged:
+        st.markdown("<div class='section-header'>Suggested next steps</div>", unsafe_allow_html=True)
+        for i in flagged:
+            st.markdown(f"<div class='action-row'><b>{LABELS[i]}</b><span>{ACTIONS[LABELS[i]]}</span></div>",
+                        unsafe_allow_html=True)
 
-    # ── Uncertainty banner ────────────────────────────────
-    if unc_flag:
-        st.markdown(
-            f"<div class='unc-high'>⚠️ <b>High uncertainty"
-            f"</b> — std={std:.4f} > P75={UNC_P75:.4f} "
-            f"— second opinion recommended</div>",
-            unsafe_allow_html=True)
-    else:
-        st.markdown(
-            f"<div class='unc-ok'>✓ <b>Confidence within "
-            f"normal range</b> — std={std:.4f}</div>",
-            unsafe_allow_html=True)
-
-    # ── Overview: radar + disease cards ───────────────────
-    st.markdown(
-        "<div class='section-header'>"
-        "Disease Probability Overview</div>",
-        unsafe_allow_html=True)
-
-    col_radar, col_cards = st.columns([1, 1])
-
-    with col_radar:
-        st.plotly_chart(
-            plot_radar(mean_p),
-            use_container_width=True,
-            config={'displayModeBar': False})
-
-    with col_cards:
-        for i in np.argsort(mean_p)[::-1]:
-            label  = LABELS[i]
-            prob   = float(mean_p[i])
-            above  = prob >= THRESHOLDS[i]
-            color  = COLORS_HEX[i]
-            action = ACTIONS[label] if above else "Monitor"
-            badge  = ("action-treat" if above
-                      else "action-monitor")
-            marker = "●" if above else "○"
-            st.markdown(
-                f"<div class='disease-card "
-                f"{'above' if above else ''}'>"
-                f"<div style='display:flex;justify-content:"
-                f"space-between;align-items:center'>"
-                f"<span style='color:{color};font-size:15px'>"
-                f"{marker}</span>&nbsp;"
-                f"<span class='dis-name'>{label}</span>"
-                f"<span class='dis-prob' "
-                f"style='color:{color};font-size:18px;"
-                f"margin-left:auto'>"
-                f"{prob*100:.1f}%</span></div>"
-                f"<div style='margin-top:5px;display:flex;"
-                f"justify-content:space-between;"
-                f"align-items:center'>"
-                f"<span class='dis-ci'>"
-                f"95% CI: [{float(lo[i])*100:.1f}% – "
-                f"{float(hi[i])*100:.1f}%] "
-                f"| thr={THRESHOLDS[i]:.2f}</span>"
-                f"<span class='action-badge {badge}'>"
-                f"→ {action}</span></div></div>",
-                unsafe_allow_html=True)
-
-    # ── Gauges ────────────────────────────────────────────
-    st.markdown(
-        "<div class='section-header'>"
-        "Probability Gauges</div>",
-        unsafe_allow_html=True)
-    gcols = st.columns(5)
-    for i, col in enumerate(gcols):
-        with col:
-            st.plotly_chart(
-                plot_gauge(
-                    float(mean_p[i]),
-                    float(THRESHOLDS[i]),
-                    LABELS[i],
-                    COLORS_HEX[i]),
-                use_container_width=True,
-                config={'displayModeBar': False})
-
-    # ── SHAP ──────────────────────────────────────────────
-    if show_shap and X_arr is not None:
-        above_labels = [i for i in range(5)
-                        if float(mean_p[i]) >= THRESHOLDS[i]]
-        if above_labels:
-            st.markdown(
-                "<div class='section-header'>"
-                "Key Contributing Factors (SHAP)</div>",
-                unsafe_allow_html=True)
-            shap_cols = st.columns(
-                min(len(above_labels), 3))
-            for ci, i in enumerate(above_labels[:3]):
-                with shap_cols[ci]:
-                    top3 = get_shap_top3(X_arr, i)
-                    st.plotly_chart(
-                        plot_shap_bar(
-                            top3, LABELS[i], COLORS_HEX[i]),
-                        use_container_width=True,
-                        config={'displayModeBar': False})
-                    for feat, sv, fv in top3:
-                        c = ("#dc2626" if sv > 0
-                             else "#2563eb")
-                        dir_ = ("↑ increases" if sv > 0
-                                else "↓ decreases")
-                        st.markdown(
-                            f"<div style='font-size:10px;"
-                            f"padding:1px 0;color:#475569'>"
-                            f"<code style='font-size:9px'>"
-                            f"{feat[:26]}</code> "
-                            f"val=<b>{fv:.2f}</b> "
-                            f"<span style='color:{c}'>"
-                            f"SHAP={sv:+.3f} {dir_}"
-                            f"</span></div>",
-                            unsafe_allow_html=True)
-        else:
-            st.markdown(
-                "<div class='section-header'>"
-                "Key Contributing Factors (SHAP)</div>",
-                unsafe_allow_html=True)
-            st.caption(
-                "No labels above threshold — "
-                "SHAP not computed.")
+    if show_shap and X_arr is not None and flagged:
+        st.markdown("<div class='section-header'>Why the model says so (SHAP)</div>", unsafe_allow_html=True)
+        tabs_shap = st.tabs([LABELS[i] for i in flagged])
+        for tab, i in zip(tabs_shap, flagged):
+            with tab:
+                st.plotly_chart(plot_shap_bar(get_shap_top(X_arr, i), LABELS[i]),
+                                use_container_width=True, config={'displayModeBar': False},
+                                key=f"shap_{report_id}_{i}")
+        st.caption("Red pushes the probability up, blue pushes it down.")
 
     # ── Clinical confirmation checklist ───────────────────
     st.markdown(
@@ -717,7 +504,7 @@ def render_report(pred, X_arr=None, show_shap=True,
             with chk_cols[ci]:
                 st.markdown(
                     f"<div style='font-size:13px;"
-                    f"font-weight:600;color:{COLORS_HEX[i]};"
+                    f"font-weight:600;color:#0f172a;"
                     f"margin-bottom:6px'>"
                     f"{label} "
                     f"({float(mean_p[i])*100:.1f}%)</div>",
@@ -848,7 +635,7 @@ def render_ai_chat(pred, X_arr, patient_info, chat_key):
                     with st.spinner("Computing SHAP..."):
                         for i in above_labels[:3]:
                             shap_results[LABELS[i]] = \
-                                get_shap_top3(X_arr, i)
+                                get_shap_top(X_arr, i, 3)
 
                 context_msg = build_context_message(
                     pred, shap_results, patient_info)
@@ -960,25 +747,8 @@ with st.sidebar:
     st.caption("CV F1 Macro: **0.6272 ± 0.0376**")
     st.caption("N=300 · Burkina Faso · Seed=456")
     st.markdown("---")
-    st.markdown("**📊 Thresholds** (median 5-fold CV)")
-    for l, t, c in zip(LABELS, THRESHOLDS, COLORS_HEX):
-        st.markdown(
-            f"<div style='display:flex;justify-content:"
-            f"space-between;font-size:12px;padding:3px 0;"
-            f"border-bottom:1px solid #f1f5f9'>"
-            f"<span style='color:{c};font-weight:500'>"
-            f"{l}</span>"
-            f"<span style='color:#64748b;font-weight:600'>"
-            f"{t:.2f}</span></div>",
-            unsafe_allow_html=True)
-    st.markdown("---")
-    st.markdown("**📉 Uncertainty**")
-    st.caption(f"P75 threshold : {UNC_P75:.4f}")
-    st.caption(f"Pop mean std  : {POP_MEAN_STD:.4f}")
-    st.markdown("---")
     st.markdown("**🤖 AI Assistant**")
-    grok_ok = st.secrets.get(
-        "GROQ_API_KEY", None) is not None
+    grok_ok = get_api_key() is not None
     if grok_ok:
         st.success("Groq AI: connected")
     else:
@@ -991,9 +761,9 @@ st.markdown(
     "<div class='main-header'>"
     "<h1>⚕️ Vector-Borne Disease CDSS</h1>"
     "<p>Multi-label Clinical Decision Support · "
-    "Malaria · Dengue · Yellow Fever · Typhoid · Others · "
-    "Burkina Faso, West Africa · "
-    "Random Forest (F1 Macro=0.6272)</p>"
+    "Malaria, Dengue, Yellow Fever, Typhoid and others · "
+    "Burkina Faso · "
+    "Research prototype, not a diagnostic tool</p>"
     "</div>",
     unsafe_allow_html=True)
 
@@ -1058,40 +828,47 @@ with tab1:
             'Consciousness trouble',
     }
 
-    sym_cols = st.columns(3)
+    groups = {
+        "Fever": ['Fever ≥ 48h', 'Fever last 7 days', 'High temperature'],
+        "Respiratory": ['Cough', 'Respiratory distress'],
+        "Digestive": ['Nausea', 'Vomiting', 'Diarrhea', 'Abdominal pain'],
+        "Joint and muscle": ['Muscle pain', 'Joint pain'],
+        "Neurological": ['Convulsions', 'Prostration', 'Consciousness trouble', 'Dizziness'],
+        "Blood and skin": ['Jaundice', 'Bleeding', 'Pallor / Anemia'],
+    }
+    by_label = {lbl: orig for orig, lbl in symptoms.items()}
     sym_vals = {}
-    sym_list = list(symptoms.items())
-    n_per    = len(sym_list) // 3 + 1
-    for ci, col in enumerate(sym_cols):
-        with col:
-            for orig, lbl in sym_list[
-                    ci*n_per:(ci+1)*n_per]:
-                sym_vals[orig] = st.checkbox(
-                    lbl, key=f"sym_{ci}_{hash(orig)}")
+    sym_cols = st.columns(3)
+    for n, (group, labels) in enumerate(groups.items()):
+        with sym_cols[n % 3].container(border=True):
+            st.markdown(f"**{group}**")
+            for lbl in labels:
+                orig = by_label[lbl]
+                sym_vals[orig] = st.checkbox(lbl, key=f"sym_{lbl}")
 
     st.markdown(
         "<div class='section-header'>"
-        "Lab Values (optional)</div>",
+        "Vitals and Lab Values</div>",
         unsafe_allow_html=True)
     lc1, lc2, lc3 = st.columns(3)
     with lc1:
         platelet = st.number_input(
             "Platelet (×10³/µL)",
             min_value=0, max_value=1000,
-            value=150, step=1)
+            value=None, placeholder="Not measured", step=1)
         wbc = st.number_input(
             "WBC (cells/µL)",
             min_value=0, max_value=50000,
-            value=7000, step=100)
+            value=None, placeholder="Not measured", step=100)
     with lc2:
         temp_val = st.number_input(
             "Temperature (°C)",
             min_value=35.0, max_value=42.0,
-            value=37.5, step=0.1)
+            value=None, placeholder="Not measured", step=0.1)
         pulse = st.number_input(
             "Pulse (bpm)",
             min_value=40, max_value=200,
-            value=80, step=1)
+            value=None, placeholder="Not measured", step=1)
     with lc3:
         weight = st.number_input(
             "Weight (kg)",
@@ -1112,10 +889,6 @@ with tab1:
                 row[clean] = float(int(val))
 
         lab_map = {
-            'Numération_plaquettaire_Platelet_count'   : float(platelet),
-            'Nombre_de_globules_blancs_cellulesML_Whi' : float(wbc),
-            'Température_axillaire_médiane_IQR_C_Axil' : float(temp_val),
-            'Fréquence_du_pouls_battementsm_in_SD_Pul' : float(pulse),
             'Poids_Weight'                              : float(weight),
             'Âge_Age'                                   : float(age),
             'Genre_Gender'    : 1.0 if gender == 'Male' else 0.0,
@@ -1124,6 +897,26 @@ with tab1:
         for k, v in lab_map.items():
             if k in row:
                 row[k] = v
+
+        # A blank lab value is encoded as in the training data:
+        # the median value, with its missing-value flag set.
+        optional_labs = [
+            (platelet, 377.0,
+             'Numération_plaquettaire_Platelet_count',
+             'Numération_plaquettaire_Platel_flag'),
+            (wbc, 5050.0,
+             'Nombre_de_globules_blancs_cellulesML_White_blood_cell_count_WBC_count_cellsML',
+             'Nombre_de_globules_blancs_cel_flag'),
+            (temp_val, 38.0,
+             'Température_axillaire_médiane_IQR_C_Axillary_temperature_median_IQR_C',
+             'Température_axillaire_médiane_flag'),
+            (pulse, 108.0,
+             'Fréquence_du_pouls_battementsm_in_SD_Pulse_rate_mean_beatsmin_SD_Shock_ou_Myocarditis',
+             'Fréquence_du_pouls_battements_flag'),
+        ]
+        for value, median, col, flag in optional_labs:
+            row[col]  = median if value is None else float(value)
+            row[flag] = float(value is None)
 
         msk_score = float(sum([
             int(sym_vals.get(
@@ -1306,27 +1099,22 @@ with tab2:
                     with col:
                         st.metric(lbl, val, delta)
 
-                pop_mean = probas_b.mean(axis=0)
-                col_pop_radar, col_pop_info = st.columns(
-                    [1, 1])
-                with col_pop_radar:
-                    st.markdown(
-                        "<div class='section-header'>"
-                        "Population Average</div>",
-                        unsafe_allow_html=True)
-                    st.plotly_chart(
-                        plot_radar(pop_mean),
-                        use_container_width=True,
-                        config={'displayModeBar': False})
-                with col_pop_info:
-                    st.markdown(
-                        "<div class='section-header'>"
-                        "Results Table</div>",
-                        unsafe_allow_html=True)
-                    st.dataframe(
-                        results,
-                        use_container_width=True,
-                        height=320)
+                col_chart, col_table = st.columns([1, 1])
+                with col_chart:
+                    st.markdown("<div class='section-header'>Patients above threshold</div>",
+                                unsafe_allow_html=True)
+                    counts = results[LABELS].sum().sort_values()
+                    fig_count = go.Figure(go.Bar(
+                        x=counts.values, y=counts.index, orientation='h', marker_color='#127c8a',
+                        text=counts.values, textposition='outside', cliponaxis=False,
+                        hovertemplate='<b>%{y}</b><br>%{x} patients<extra></extra>'))
+                    fig_count.update_layout(**BASE_LAYOUT, height=320, margin=dict(l=10, r=30, t=10, b=10),
+                                            xaxis=dict(gridcolor='#e2e8f0'), yaxis=dict(automargin=True))
+                    st.plotly_chart(fig_count, use_container_width=True, config={'displayModeBar': False})
+                with col_table:
+                    st.markdown("<div class='section-header'>Results table</div>",
+                                unsafe_allow_html=True)
+                    st.dataframe(results, use_container_width=True, height=320, hide_index=True)
 
                 st.markdown(
                     "<div class='section-header'>"
